@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WINZA V32 - MEGA MASTER</title>
+
+    <style>
+        /* 1. GLOBAL STYLES & VARIABLES */
+        :root {
+            --primary: #f39c12;
+            --secondary: #e67e22;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --dark-bg: #0d0d0d;
+            --card-bg: #1a1a1a;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --border-glow: 0 0 15px rgba(243, 156, 18, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 2. LOADING ANIMATION */
+        #main-loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loader-ring {
+            width: 60px; height: 60px;
+            border: 4px solid #333;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* 3. AUTHENTICATION PAGE */
+        #auth-view {
+            padding: 60px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .brand-logo {
+            font-size: 60px;
+            font-weight: 900;
+            color: var(--primary);
+            text-shadow: 0 0 25px rgba(243, 156, 18, 0.6);
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 30px;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 20px;
+            background: #111;
+            border: 2px solid #333;
+            border-radius: 20px;
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .custom-input:focus {
+            border-color: var(--primary);
+            box-shadow: var(--border-glow);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #000;
+            border: none;
+            padding: 20px;
+            width: 100%;
+            max-width: 350px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: 900;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        /* 4. GAME DASHBOARD */
+        #game-view {
+            display: none;
+            padding: 10px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .top-bar {
+            background: var(--card-bg);
+            border: 2px solid var(--primary);
+            border-radius: 25px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            box-shadow: var(--border-glow);
+        }
+
+        .user-meta { text-align: left; }
+        .user-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; }
+        .user-val { font-size: 15px; font-weight: bold; }
+
+        .wallet-meta { text-align: right; }
+        .balance-val { font-size: 28px; font-weight: 900; color: var(--primary); }
+
+        /* 5. KENO DISPLAY AREA */
+        .display-unit {
+            background: #000;
+            border-radius: 30px;
+            padding: 40px 20px;
+            margin-bottom: 20px;
+            border: 1px solid #222;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display-unit::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(243,156,18,0.05) 0%, transparent 70%);
+        }
+
+        #big-number {
+            font-size: 90px;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 0;
+            text-shadow: 0 0 40px rgba(243, 156, 18, 0.5);
+        }
+
+        .ball-history {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            min-height: 40px;
+        }
+
+        .drawn-ball {
+            width: 38px; height: 38px;
+            background: radial-gradient(circle at 30% 30%, #fff, #999);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            border: 2px solid var(--primary);
+            animation: ballPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes ballPop { from { transform: scale(0); } to { transform: scale(1); } }
+
+        /* 6. NUMBERS GRID */
+        .keno-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            background: #111;
+            padding: 12px;
+            border-radius: 25px;
+            border: 1px solid #222;
+        }
+
+        .grid-num {
+            background: #2c3e50;
+            padding: 18px 0;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 4px solid rgba(0,0,0,0.3);
+        }
+
+        .grid-num.active {
+            background: var(--primary) !important;
+            color: #000;
+            transform: scale(0.92);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .grid-num.is-win {
+            background: var(--success) !important;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        /* 7. CONTROLS & MODALS */
+        .game-actions { padding: 20px 0; }
+
+        .btn-large {
+            padding: 22px;
+            width: 100%;
+            border-radius: 20px;
+            border: none;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-play { background: var(--primary); color: #000; margin-bottom: 15px; }
+        .btn-play:disabled { background: #444; color: #777; cursor: not-allowed; }
+
+        .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-dep { background: var(--success); color: white; }
+        .btn-with { background: var(--danger); color: white; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 30px;
+            border: 2px solid var(--primary);
+            text-align: center;
+        }
+
+        /* 8. FOOTER FEED */
+        .live-winner-bar {
+            height: 150px;
+            background: #050505;
+            margin-top: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #222;
+        }
+
+        .winner-row {
+            padding: 12px;
+            border-bottom: 1px solid #111;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-loader">
+        <div class="loader-ring"></div>
+        <p style="margin-top:15px; color:var(--primary); font-weight:bold;">WINZA LOADING...</p>
+    </div>
+
+    <div id="auth-view">
+        <div class="brand-logo">WINZA</div>
+        <p style="color:var(--text-dim); margin-top:0;">PREMIUM KENO PLATFORM</p>
+        
+        <div class="input-group">
+            <input id="login-phone" type="number" class="custom-input" placeholder="የስልክ ቁጥር ያስገቡ">
+            <button class="login-btn" onclick="initUserSession()">ወደ ጨዋታው ግባ</button>
+        </div>
+        <p style="font-size:12px; color:#444; margin-top:30px;">SECURE CONNECTION ACTIVE</p>
+    </div>
+
+    <div id="game-view">
+        <div class="top-bar">
+            <div class="user-meta">
+                <div class="user-label">Player ID</div>
+                <div id="display-id" class="user-val">--</div>
+            </div>
+            <div class="wallet-meta">
+                <div class="user-label">Total Balance</div>
+                <div class="balance-val"><span id="display-bal">0.00</span> <small style="font-size:12px;">ETB</small></div>
+            </div>
+        </div>
+
+        <div class="display-unit">
+            <h1 id="big-number">READY</h1>
+            <div id="drawn-history" class="ball-history"></div>
+        </div>
+
+        <div class="keno-grid" id="main-grid">
+            </div>
+
+        <div class="game-actions">
+            <div style="margin-bottom:10px; color:var(--primary); font-weight:bold;">BET AMOUNT (መጠን)</div>
+            <input id="bet-input" type="number" class="custom-input" value="30" style="margin-bottom:15px;">
+            
+            <button id="draw-trigger" class="btn-large btn-play" onclick="executeKenoDraw()">🎰 START GAME (እጣ አውጣ)</button>
+            
+            <div class="sub-actions">
+                <button class="btn-large btn-dep" onclick="showModal('deposit-modal')">Deposit</button>
+                <button class="btn-large btn-with" onclick="showModal('withdraw-modal')">Withdraw</button>
+            </div>
+        </div>
+
+        <div class="live-winner-bar" id="winners-feed"></div>
+    </div>
+
+    <div id="withdraw-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="color:var(--danger)">WITHDRAWAL</h2>
+            <p style="color:var(--text-dim); font-size:13px;">ዝቅተኛው የማውጫ መጠን 100 ብር ነው።</p>
+            <input id="with-amt" type="number" class="custom-input" placeholder="መጠን (ETB)" style="width:100%; margin-bottom:15px;">
+            <input id="with-acc" type="text" class="custom-input" placeholder="ባንክ ወይም ቴሌብር ቁጥር" style="width:100%; margin-bottom:15px;">
+            <button class="btn-large btn-with" onclick="submitWithdrawRequest()">ጥያቄ ላክ</button>
+            <button class="btn-large" style="background:#333; color:white; margin-top:10px;" onclick="hideModal('withdraw-modal')">ዝጋ</button>
+        </div>
+    </div>
+
+    <div id="deposit-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="color:var(--success)">DEPOSIT</h2>
+            <div style="background:#000; padding:15px; border-radius:15px; margin-bottom:20px;">
+                <p style="margin:0; font-size:14px;">በቴሌብር ወደዚህ ቁጥር ይላኩ፡</p>
+                <h3 style="color:var(--primary); margin:10px 0;">0998012433</h3>
+                <p style="margin:0; font-size:12px; color:var(--success);">Account Name: FUAD</p>
+            </div>
+            <input id="dep-name" class="custom-input" placeholder="የከፈሉበት ስም" style="width:100%; margin-bottom:10px; font-size:18px;">
+            <input id="dep-val" type="number" class="custom-input" placeholder="መጠን" style="width:100%; margin-bottom:10px; font-size:18px;">
+            <button class="btn-large btn-dep" onclick="submitDepositNotification()">መረጃ ላክ</button>
+            <button class="btn-large" style="background:#333; color:white; margin-top:10px;" onclick="hideModal('deposit-modal')">ዝጋ</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 9. CORE ENGINE ---
+        const BOT_TOKEN = "8757981735:AAHmM4DO0un7eSX3yElGNk8MBXX29HLy3GE";
+        const ADMIN_ID = "8165508430";
+
+        let userWallet = 0;
+        let playerID = "";
+        let selectedNumbers = new Set();
+        let isProcessing = false;
+
+        // Start Screen Logic
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById("main-loader").style.display = "none";
+            }, 1500);
+        };
+
+        function initUserSession() {
+            playerID = document.getElementById("login-phone").value;
+            if (playerID.length < 10) return alert("እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ!");
+
+            // LocalStorage for state persistence (No Firebase)
+            let savedData = localStorage.getItem("winza_v32_" + playerID);
+            if (savedData) {
+                userWallet = parseFloat(savedData);
+            } else {
+                userWallet = 50; // Welcome Bonus
+                localStorage.setItem("winza_v32_" + playerID, userWallet);
+            }
+
+            document.getElementById("auth-view").style.display = "none";
+            document.getElementById("game-view").style.display = "block";
+            document.getElementById("display-id").innerText = playerID;
+            refreshUI();
+
+            pushTelegramMessage(`🚀 NEW SESSION STARTED\nPlayer: ${playerID}\nWallet: ${userWallet} ETB`);
+        }
+
+        function refreshUI() {
+            document.getElementById("display-bal").innerText = userWallet.toFixed(2);
+            localStorage.setItem("winza_v32_" + playerID, userWallet);
+        }
+
+        async function pushTelegramMessage(msg) {
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${ADMIN_ID}&text=${encodeURIComponent(msg)}`;
+            try { await fetch(url); } catch(e) { console.error("TG ERR"); }
+        }
+
+        // Grid Construction
+        const gridBox = document.getElementById("main-grid");
+        for (let i = 1; i <= 80; i++) {
+            let div = document.createElement("div");
+            div.className = "grid-num";
+            div.id = "num-" + i;
+            div.innerText = i;
+            div.onclick = () => {
+                if (isProcessing) return;
+                if (selectedNumbers.has(i)) {
+                    selectedNumbers.delete(i);
+                    div.classList.remove("active");
+                } else if (selectedNumbers.size < 5) {
+                    selectedNumbers.add(i);
+                    div.classList.add("active");
+                }
+            };
+            gridBox.appendChild(div);
+        }
+
+        // 10. GAMEPLAY EXECUTION
+        async function executeKenoDraw() {
+            if (selectedNumbers.size !== 2 && selectedNumbers.size !== 5) {
+                return alert("እባክዎ 2 ወይም 5 ቁጥሮችን ይምረጡ!");
+            }
+
+            let bet = parseFloat(document.getElementById("bet-input").value);
+            if (userWallet < bet) return alert("ይቅርታ፤ በቂ የብር መጠን የሎትም!");
+
+            isProcessing = true;
+            document.getElementById("draw-trigger").disabled = true;
+
+            // --- BET DEDUCTION ---
+            userWallet -= bet;
+            refreshUI();
+            pushTelegramMessage(`💰 BET PLACED\nUser: ${playerID}\nBet: ${bet} ETB\nNew Wallet: ${userWallet} ETB`);
+
+            let drawResult = [];
+            while (drawResult.length < 20) {
+                let r = Math.floor(Math.random() * 80) + 1;
+                if (!drawResult.includes(r)) drawResult.push(r);
+            }
+
+            // Draw Animation
+            for (let n of drawResult) {
+                document.getElementById("big-number").innerText = n;
+                let ball = document.createElement("div");
+                ball.className = "drawn-ball";
+                ball.innerText = n;
+                document.getElementById("drawn-history").appendChild(ball);
+                document.getElementById("num-" + n).classList.add("is-win");
+                
+                await new Promise(res => setTimeout(res, 650));
+            }
+
+            // Calculation Logic
+            let matchCount = [...selectedNumbers].filter(x => drawResult.includes(x)).length;
+            let winAmount = 0;
+
+            if (selectedNumbers.size === 2 && matchCount === 2) winAmount = bet * 3;
+            else if (selectedNumbers.size === 5) {
+                if (matchCount === 3) winAmount = bet * 2;
+                if (matchCount === 4) winAmount = bet * 10;
+                if (matchCount === 5) winAmount = bet * 60;
+            }
+
+            // --- WIN SYNC ---
+            if (winAmount > 0) {
+                userWallet += winAmount;
+                refreshUI();
+                alert(`🎊 እንኳን ደስ አለዎት! ${winAmount} ብር አሸንፈዋል!`);
+                pushTelegramMessage(`🏆 WINNER ALERT\nUser: ${playerID}\nWon: ${winAmt} ETB\nTotal Wallet: ${userWallet} ETB`);
+            }
+
+            setTimeout(resetBoard, 3500);
+        }
+
+        function resetBoard() {
+            document.querySelectorAll(".grid-num").forEach(el => el.classList.remove("active", "is-win"));
+            document.getElementById("drawn-history").innerHTML = "";
+            document.getElementById("big-number").innerText = "READY";
+            selectedNumbers.clear();
+            isProcessing = false;
+            document.getElementById("draw-trigger").disabled = false;
+        }
+
+        // 11. FINANCIAL ACTIONS
+        async function submitWithdrawRequest() {
+            let amount = parseFloat(document.getElementById("with-amt").value);
+            let account = document.getElementById("with-acc").value;
+
+            if (!amount || amount < 100) return alert("ዝቅተኛው የማውጫ መጠን 100 ብር ነው!");
+            if (account.length < 5) return alert("እባክዎ ትክክለኛ አካውንት ያስገቡ!");
+            if (userWallet < amount) return alert("በቂ ባላንስ የሎትም!");
+
+            // --- WITHDRAW DEDUCTION ---
+            userWallet -= amount;
+            refreshUI();
+
+            await pushTelegramMessage(`🚨 WITHDRAWAL REQUEST\n------------------------\nPlayer: ${playerID}\nAmount: ${amount} ETB\nAccount: ${account}\nLeft in Wallet: ${userWallet} ETB`);
+            
+            alert("የማውጫ ጥያቄዎ ተልኳል! ከዋሌትዎ ላይ ተቀንሷል። በቅርቡ ይላክልዎታል።");
+            hideModal('withdraw-modal');
+        }
+
+        function submitDepositNotification() {
+            let name = document.getElementById("dep-name").value;
+            let amt = document.getElementById("dep-val").value;
+
+            if (!name || !amt) return alert("ሁሉንም መረጃ ያስገቡ!");
+
+            pushTelegramMessage(`💰 NEW DEPOSIT ALERT\nPlayer: ${playerID}\nSender Name: ${name}\nAmount Sent: ${amt} ETB`);
+            alert("መረጃው ተልኳል! አድሚኑ ሲያረጋግጥ ብር ይሞላልዎታል።");
+            hideModal('deposit-modal');
+        }
+
+        // Admin Debug Shortcut
+        document.body.ondblclick = () => {
+            let pass = prompt("Admin Code:");
+            if (pass === "fuadiran2129") {
+                let add = parseFloat(prompt("መጠን ያስገቡ (ለምሳሌ 500):"));
+                if (!isNaN(add)) {
+                    userWallet += add;
+                    refreshUI();
+                    pushTelegramMessage(`✅ ADMIN MANUAL TOP-UP\nPlayer: ${playerID}\nAmount: ${add} ETB\nNew Total: ${userWallet} ETB`);
+                }
+            }
+        };
+
+        function showModal(id) { document.getElementById(id).style.display = "block"; }
+        function hideModal(id) { document.getElementById(id).style.display = "none"; }
+
+        // Live winner generator
+        setInterval(() => {
+            const feed = document.getElementById("winners-feed");
+            const names = ["Miki_Boss", "Sara_7", "Abebe_X", "Yoni_Keno", "Kenu_King", "Liyu_G"];
+            const wins = [120, 300, 600, 1800, 90, 240];
+            const div = document.createElement("div");
+            div.className = "winner-row";
+            div.innerHTML = `<span>${names[Math.floor(Math.random()*6)]}</span> <b style="color:var(--success)">+${wins[Math.floor(Math.random()*6)]} ETB</b>`;
+            feed.prepend(div);
+            if (feed.children.length > 4) feed.lastChild.remove();
+        }, 6000);
+    </script>
+</body>
+</html>
